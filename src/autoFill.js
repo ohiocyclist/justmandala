@@ -1,4 +1,5 @@
 import { getMandalaHelpers } from './getlocalcoordinates.js'
+import { rgbToHsv, hsvToRgb } from './hsvfunctions.js'
 
 export class autoFill {
 
@@ -143,7 +144,7 @@ export class autoFill {
     //console.log(fillableAreas)
   }
 
-  static stepThroughFillables = (img2, fillableAreas, palArr, width, slider3) => {
+  static stepThroughFillables = (img2, fillableAreas, palArr, width, slider3, gradient) => {
     // fillableAreas is an array of arrays of points that represent areas to fill in
     // in color stepping order (of palArr)
     const data = img2.data
@@ -157,22 +158,33 @@ export class autoFill {
       altLocn = altLocn + 1
       if (altLocn >= palArr.length || altLocn >= slider3) altLocn = 0
       for (let m = 0; m < fillableAreas[i].length; m++) {
+        const [xx, yy, maxdists] = getMandalaHelpers.maxDistByAngle(fillableAreas[i][m])
         for (let j = 0; j < fillableAreas[i][m].length; j += 2) {
           if (!fillableAreas[i][m][j]) continue
           let x = fillableAreas[i][m][j]
           let y = fillableAreas[i][m][j + 1]
           const k = (y * width + x) * 4
+          let thisdist = getMandalaHelpers.euclidDistance(xx, yy, x, y)
+          let basehsv
           if (m % 2 === 0) {
-            data[k]     = usecolor.r
-            data[k + 1] = usecolor.g
-            data[k + 2] = usecolor.b
-            data[k + 3] = 255
+            basehsv = rgbToHsv(usecolor.r, usecolor.g, usecolor.b)
           } else {
-            data[k]     = altcolor.r
-            data[k + 1] = altcolor.g
-            data[k + 2] = altcolor.b
-            data[k + 3] = 255
+            basehsv = rgbToHsv(altcolor.r, altcolor.g, altcolor.b)
           }
+          let angle = Math.round(10 * Math.atan2(x - xx, y - yy))
+          if (gradient === 'hue') {
+            basehsv.h = basehsv.h - 60 * thisdist / maxdists[angle]
+          } else if (gradient === 'saturation') {
+            basehsv.s = 0.8 * ( 1 - thisdist / maxdists[angle]) + 0.2
+          } else if (gradient === 'luminance') {
+            basehsv.v = 0.8 * ( 1 - thisdist / maxdists[angle]) + 0.2
+          }
+          if (basehsv.h < 0) basehsv.h += 360
+          let tusecolor = hsvToRgb(basehsv.h, basehsv.s, basehsv.v)
+          data[k]     = tusecolor.r
+          data[k + 1] = tusecolor.g
+          data[k + 2] = tusecolor.b
+          data[k + 3] = 255
         }
       }
     }  
@@ -486,7 +498,7 @@ export class autoFill {
   }
 
 
-  static autoFill = (ctx, width, myPalette, slider1, slider3, tessel, radioValue) => {
+  static autoFill = (ctx, width, myPalette, slider1, slider3, tessel, gradient, radioValue) => {
     // first, traverse the entire image and find all the fillable areas
     let start = Date.now()
     const fillableAreas = []
@@ -505,7 +517,7 @@ export class autoFill {
     }
     // then step through fillable areas
     const img2 = ctx.getImageData(0, 0, width, width)
-    this.stepThroughFillables(img2, fillableAreas, palArr, width, slider3)
+    this.stepThroughFillables(img2, fillableAreas, palArr, width, slider3, gradient)
     const data = img2.data
     // draw big x's where the xylist is
     //let startPoints = getMandalaHelpers.getAdjacentWhite(bgdata, 367, 496, width, width, radioValue)

@@ -5,7 +5,8 @@ export function drawGrid(ctx, width, slider1, isZoomRef, quxRef, quyRef) {
   let getGrid = true
   let nosym = true
   let lineWidth = 1
-  let gridLines = getMandalaHelpers.getSymmetryPoints(0, 0, width, slider1, true, getGrid)
+  const tessel = 'none'
+  let gridLines = getMandalaHelpers.getSymmetryPoints(0, 0, width, slider1, tessel, true, getGrid)
   let offsetx = 0
   let offsety = 0
   if (isZoomRef.current) {
@@ -15,16 +16,16 @@ export function drawGrid(ctx, width, slider1, isZoomRef, quxRef, quyRef) {
   for (let i = 0; i < gridLines.length; i++) {
     // (gridLines[i][0] - width / 2) / 100 leaves a small open area at the center for better visibility
     drawLine(width / 2 + (gridLines[i][0] - width / 2) / 100 + offsetx, width / 2 + (gridLines[i][1] - width / 2) / 100 + offsety,
-      gridLines[i][0] + offsetx, gridLines[i][1] + offsety, ctx, width, slider1, lineWidth, 'gray', nosym)
+      gridLines[i][0] + offsetx, gridLines[i][1] + offsety, ctx, width, slider1, lineWidth, tessel, 'gray', nosym, true, false)
   }
 }
 
-export function drawLine(x1, y1, x2, y2, ctx, width, slider1, slider2, color, nosym=false, extraMirror=true) {
+export function drawLine(x1, y1, x2, y2, ctx, width, slider1, slider2, tessel, color, nosym=false, extraMirror=true, dolimit=true) {
 
     // draw a line from x1, y1 to x2, y2 and all symmetrical points radial and mirror (unless nosym is true) (and extraMirror false turns of the mirror symmetry)
 
-    let startPoints = getMandalaHelpers.getSymmetryPoints(x1, y1, width, slider1, extraMirror)
-    let endPoints = getMandalaHelpers.getSymmetryPoints(x2, y2, width, slider1, extraMirror)
+    let startPoints = getMandalaHelpers.getSymmetryPoints(x1, y1, width, slider1, tessel, extraMirror)
+    let endPoints = getMandalaHelpers.getSymmetryPoints(x2, y2, width, slider1, tessel, extraMirror)
 
     // testing only, only draw one side
     if (nosym) {
@@ -33,6 +34,8 @@ export function drawLine(x1, y1, x2, y2, ctx, width, slider1, slider2, color, no
     }
 
     for (var i = 0; i < startPoints.length; i++) {
+      // avoid drawing across the canvas when tessellating
+      if (dolimit && getMandalaHelpers.euclidDistance(startPoints[i][0], startPoints[i][1], endPoints[i][0], endPoints[i][1]) > width * 3 / 8) continue
       ctx.beginPath()
       ctx.imageSmoothingEnabled = false
       ctx.lineWidth = Number(slider2)
@@ -46,7 +49,7 @@ export function drawLine(x1, y1, x2, y2, ctx, width, slider1, slider2, color, no
     ctx.stroke();
   }
 
-export function draw(e, x, y, ctx, width, slider1, slider2, color, prevXY) {
+export function draw(e, x, y, ctx, width, slider1, slider2, tessel, color, prevXY) {
   // turn user inputs into lines on the page
   let anyDraw = false
   if (ctx) {
@@ -55,17 +58,17 @@ export function draw(e, x, y, ctx, width, slider1, slider2, color, prevXY) {
 
     if (e.buttons == 1) {
       // continue a mouse move
-      drawLine(prevXY[0], prevXY[1], x, y, ctx, width, slider1, slider2, color)
+      drawLine(prevXY[0], prevXY[1], x, y, ctx, width, slider1, slider2, tessel, color)
       anyDraw = true
     } else if (e.type == "click" || e.type == "touchstart") {
       // this is the start of a line series so we reset previous here
       prevXY[0] = x
       prevXY[1] = y
-      drawLine(prevXY[0], prevXY[1], x, y, ctx, width, slider1, slider2, color)
+      drawLine(prevXY[0], prevXY[1], x, y, ctx, width, slider1, slider2, tessel, color)
       anyDraw = true
     } else if (e.type == "touchmove" || e.type.includes("touch")) {
       // continue a touch move
-      drawLine(prevXY[0], prevXY[1], x, y, ctx, width, slider1, slider2, color)
+      drawLine(prevXY[0], prevXY[1], x, y, ctx, width, slider1, slider2, tessel, color)
       anyDraw = true
     }
     // connect the next segment to the current one

@@ -5,10 +5,8 @@ import { Button, Container, Row, Col } from 'react-bootstrap'
 import "bootstrap/dist/css/bootstrap.min.css"
 import drop from './drop'
 import { zoom, fillWrap, drawWrap } from './zoom'
-import { draw } from './draw'
 import {createTessel} from './tessel'
 import { getMandalaHelpers } from './getlocalcoordinates'
-import Collapse from 'react-bootstrap/Collapse'
 import { MandalaControls } from './MandalaControls'
 import { createGrid } from './creategrid'
 import "./App.css"
@@ -76,12 +74,14 @@ function JustMandala() {
       return 'fillAll'
     }
   }
+  const tesselDefault = withDefault(StringParam, 'none')
+  const [tesselOption, setTesselOption] = useQueryParam('tesselstyle', tesselDefault)
+  const gradientDefault = withDefault(StringParam, 'none')
+  const [gradientOption, setGradientOption] = useQueryParam('gradientstyle', gradientDefault)
   const fillDefault = withDefault(ClampedStringParam, 'fillAll')
   const [fillOption, setFillOption] = useQueryParam('fillstyle', fillDefault)
   // last point to connect to when drawing.  400, 400 is always overwritten.
   const prevXY = useRef([[400, 400]])
-  // is the control tray open?
-  const [trayOpen, setTrayOpen] = useState(false)
   // allow the user to open files
   const fileInputRef = useRef()  
   // allow the user to undo, save the previous state of the image
@@ -287,18 +287,14 @@ function JustMandala() {
     // always fill on ctrl-click.  Mouse users can ignore if they like the toggle and just click vs ctrl-click.
     if (event.ctrlKey || drawFill.current === 'fill') {
       // wrapper is to allow zooming
-      fillWrap(event, chartRef, ctxRef, color, width, symmetrySlider, fillOption, isZoomRef, zoomCanvasRef, quxRef, quyRef)
+      fillWrap(event, chartRef, ctxRef, color, width, symmetrySlider, fillOption, tesselOption, gradientOption, isZoomRef, zoomCanvasRef, quxRef, quyRef)
     } else if (drawFill.current === 'draw') {
-      drawWrap(event, chartRef, ctxRef, width, symmetrySlider, brushSizeSlider, color, prevXY.current, isZoomRef, zoomCanvasRef, quxRef, quyRef)
+      drawWrap(event, chartRef, ctxRef, width, symmetrySlider, brushSizeSlider, tesselOption, color, prevXY.current, isZoomRef, zoomCanvasRef, quxRef, quyRef)
     } else if (drawFill.current === 'zoom') {
       zoom(event, isZoomRef, canvasRef, chartRef, zoomCanvasRef, width, quxRef, quyRef, symmetrySlider)
     } else {
       drop(event, chartRef, ctxRef.current, selectedColor, colors, setColorHelper, setCurrentColor, setMyPalette)
     }
-  }
-
-  const handleOpen =() => {
-    setTrayOpen(!trayOpen)
   }
 
   const handleMandalaFileInput = async (event) => {
@@ -348,6 +344,14 @@ function JustMandala() {
     setDrawOption(drawFill.current)
   }
 
+  const handleTesselChange = (event) => {
+    setTesselOption(event)
+  }
+
+  const handleGradientChange = (event) => {
+    setGradientOption(event)
+  }
+
   // the controls are all pushed to a child library.  This is untidy in how many parameters need to be passed, but it shrinks the code here and allows for better
   // unit testing.
   return (
@@ -357,22 +361,16 @@ function JustMandala() {
       <Row>
         <Col className='text-center'>
         <h1>Symmetry Based Mandalas</h1>
-        </Col></Row><Row><Col><p><font color="#FFF">Click and drag to draw, change button to fill, Gridlines in gray are not part of the output, or</font></p></Col>
-      <Col className='text-end'>
-      <Button onClick={handleOpen}>{(trayOpen ? 'Hide' : 'Show')} Controls</Button>
-      </Col></Row><Collapse in={trayOpen}>
-        <div id="control-drawer">
-      <Row><Col className='text-center'>
+        </Col></Row>
       <MandalaControls slider1={symmetrySlider} handleSlider1Change={handleSlider1Change} slider2={brushSizeSlider} handleSlider2Change={handleSlider2Change}
         slider3={autoRepeatSlider} handleSlider3Change={handleSlider3Change} myLightDark={myLightDark} myPalette={myPalette} setMyPalette={setMyPalette}
         setCurrentColor={setCurrentColor} toastId={toastId} resetCanvas={resetCanvas} ctxRef={ctxRef} color={color} width={width}
         radioValue={fillOption} handleRadioChange={handleRadioChange} handleMandalaFileInput={handleMandalaFileInput} fileInputRef={fileInputRef}
         handleUndo={handleUndo} canvasRef={canvasRef} undoRef={undoRef} handleDrawFillChange={handleDrawFillChange} fillOption={fillOption} 
         handleTesselate={createTesselWrap} drawOption={drawOption} colors={colors} setColorHelper={setColorHelper} colorHelper={colorHelper}
-        selectedColor={selectedColor} setSelectedColor={setSelectedColor} isZoomRef={isZoomRef} zoomCanvasRef={zoomCanvasRef} quxRef={quxRef} quyRef={quyRef}
+        selectedColor={selectedColor} setSelectedColor={setSelectedColor} isZoomRef={isZoomRef} zoomCanvasRef={zoomCanvasRef} quxRef={quxRef} 
+        quyRef={quyRef} tesselOption={tesselOption} handleTesselChange={handleTesselChange} gradientOption={gradientOption} handleGradientChange={handleGradientChange}
       />
-      </Col></Row>
-      </div></Collapse>
       <Row><Col className='text-center'>
       <div
           id="drawCanvas"

@@ -101,7 +101,7 @@ export function ColorChooser({ myPalette, setMyPalette, myLightDark, handleFileI
     {!skipPalButton && <Button onClick={resetPalette(colors, setMyPalette)}>Update Palette</Button>  }
     <Row className="justify-content-center">
       <Form.Label htmlFor="file-input"><h3>Choose Colors from a file:</h3></Form.Label>
-      <div style={{ textAlign: 'center', width: '80%'}} >
+      <div style={{ textAlign: 'center', width: '80%', marginBottom: '20px'}} >
         <Form.Control id="file-input" accept="image/jpeg,image/png" onChange={handleFileInput} multiple={false} ref={fileInputRef}
             type={'file'} style={{display: 'inline-block', marginLeft: '8%', marginRight: '20%' }} className="form-control" />
       </div>

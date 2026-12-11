@@ -49,7 +49,7 @@ export function zoom(event, isZoomRef, canvasRef, chartRef, zoomCanvasRef, width
   }
 }
 
-function anyWrap(e, chartRef, ctxRef, color, width, slider1, slider2, slider3, myPalette, prevXY, radioValue, isZoomRef, zoomCanvasRef, quxRef, quyRef, runfun, style) {
+function anyWrap(e, chartRef, ctxRef, color, width, slider1, slider2, slider3, tessel, gradient, myPalette, prevXY, radioValue, isZoomRef, zoomCanvasRef, quxRef, quyRef, runfun, style) {
   let coord = [0,0]
   if (style != 'autofill' && style != 'randomdraw') {
     coord = getMandalaHelpers.getLocalCoordinates(e, chartRef)
@@ -65,15 +65,15 @@ function anyWrap(e, chartRef, ctxRef, color, width, slider1, slider2, slider3, m
 
   let anygo = false
   if (style === 'fill') {
-    anygo = runfun(e, x, y, ctx, color, width, slider1, radioValue)
+    anygo = runfun(e, x, y, ctx, color, width, slider1, radioValue, tessel, gradient)
   } else if (style === 'autofill') {
-    runfun(ctx, width, myPalette, slider1, slider3, radioValue)
+    runfun(ctx, width, myPalette, slider1, slider3, tessel, gradient, radioValue)
     anygo = true
   } else if (style === 'randomdraw') {
     runfun(width, slider1, slider2, ctx, color)
     anygo = true
-  } else {
-    anygo = runfun(e, x, y, ctx, width, slider1, slider2, color, prevXY)
+  } else { // draw
+    anygo = runfun(e, x, y, ctx, width, slider1, slider2, tessel, color, prevXY)
   }
 
   // if we're zoomed in, copy back to the background tracking canvas
@@ -88,31 +88,32 @@ function anyWrap(e, chartRef, ctxRef, color, width, slider1, slider2, slider3, m
   }
 } 
 
-export function fillWrap(e, chartRef, ctxRef, color, width, slider1, radioValue, isZoomRef, zoomCanvasRef, quxRef, quyRef) {
+export function fillWrap(e, chartRef, ctxRef, color, width, slider1, radioValue, tessel, gradient, isZoomRef, zoomCanvasRef, quxRef, quyRef) {
   // these are stub out for fill
   let slider2 = 5
   let slider3 = 5
   let myPalette = 5
   let prevXY = [0, 0]
-  anyWrap(e, chartRef, ctxRef, color, width, slider1, slider2, slider3, myPalette, prevXY, radioValue, isZoomRef, zoomCanvasRef, quxRef, quyRef, fill, "fill")
+  anyWrap(e, chartRef, ctxRef, color, width, slider1, slider2, slider3, tessel, gradient, myPalette, prevXY, radioValue, isZoomRef, zoomCanvasRef, quxRef, quyRef, fill, "fill")
 }
 
-export function drawWrap(e, chartRef, ctxRef, width, slider1, slider2, color, prevXY, isZoomRef, zoomCanvasRef, quxRef, quyRef) {
+export function drawWrap(e, chartRef, ctxRef, width, slider1, slider2, tessel, color, prevXY, isZoomRef, zoomCanvasRef, quxRef, quyRef) {
   // these are stub out for draw
   let radioValue = 5
   let slider3 = 5
   let myPalette = 5
-  anyWrap(e, chartRef, ctxRef, color, width, slider1, slider2, slider3, myPalette, prevXY, radioValue, isZoomRef, zoomCanvasRef, quxRef, quyRef, draw, "draw")
+  const gradient = 'none'
+  anyWrap(e, chartRef, ctxRef, color, width, slider1, slider2, slider3, tessel, gradient, myPalette, prevXY, radioValue, isZoomRef, zoomCanvasRef, quxRef, quyRef, draw, "draw")
 }
 
-export function autoFillWrap(ctxRef, width, myPalette, slider1, slider3, radioValue, isZoomRef, zoomCanvasRef, quxRef, quyRef) {
+export function autoFillWrap(ctxRef, width, myPalette, slider1, slider3, tessel, gradient, radioValue, isZoomRef, zoomCanvasRef, quxRef, quyRef) {
   // stub out for autofill
   let slider2 = 5
   let prevXY = [0, 0]
   let e = {}
   let chartRef = ctxRef
   let color = 0
-  anyWrap(e, chartRef, ctxRef, color, width, slider1, slider2, slider3, myPalette, prevXY, radioValue, isZoomRef, zoomCanvasRef, quxRef, quyRef, autoFill.autoFill, "autofill")
+  anyWrap(e, chartRef, ctxRef, color, width, slider1, slider2, slider3, tessel, gradient, myPalette, prevXY, radioValue, isZoomRef, zoomCanvasRef, quxRef, quyRef, autoFill.autoFill, "autofill")
 }
 
 export function randomDrawWrap(width, slider1, slider2, ctxRef, color, isZoomRef, zoomCanvasRef, quxRef, quyRef) {
@@ -123,5 +124,7 @@ export function randomDrawWrap(width, slider1, slider2, ctxRef, color, isZoomRef
   let myPalette = 3
   let prevXY = [0,0]
   let radioValue = 5
-  anyWrap(e, chartRef, ctxRef, color, width, slider1, slider2, slider3, myPalette, prevXY, radioValue, isZoomRef, zoomCanvasRef, quxRef, quyRef, randomDraw, "randomdraw")
+  const tessel = 'none'
+  const gradient = 'none'
+  anyWrap(e, chartRef, ctxRef, color, width, slider1, slider2, slider3, tessel, gradient, myPalette, prevXY, radioValue, isZoomRef, zoomCanvasRef, quxRef, quyRef, randomDraw, "randomdraw")
 }

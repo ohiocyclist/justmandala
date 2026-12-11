@@ -15,32 +15,143 @@ export class getMandalaHelpers {
     return [ev.clientX - rect.left + 0.5, ev.clientY - rect.top + 0.5]
   }
 
-  static getSymmetryPoints = (x, y, width, slider1, extraMirror=true, gridPull=false) => {
+  static getSymmetryPoints = (x, y, width, slider1, tessel, extraMirror=true, gridPull=false) => {
     // The coordinate system has its origin at the center of the canvas,
     // has up as 0 degrees, right as 90 deg, down as 180 deg, and left as 270 deg.
     var ctrX = width / 2
     var ctrY = width / 2
-    var relX = x - ctrX
-    var relY = ctrY - y
-    var dist = Math.hypot(relX, relY)
-    var angle = Math.atan2(relX, relY) // Radians
-    var result = []
-    var gridLines = []
-    for (var i = 0; i < slider1; i++) {
+    const xCenter = ctrX
+    if (tessel === 'recenter') {
+      if (x < xCenter) {
+        ctrX = ctrX * 0.5
+        if (y < xCenter) {
+          ctrY = ctrY * 0.5
+        } else {
+          ctrY = ctrY * 1.5
+        }
+      } else {
+        ctrX = ctrX * 1.5
+        if (y < xCenter) {
+          ctrY = ctrY * 0.5
+        } else {
+          ctrY = ctrY * 1.5
+        }
+      }
+    }    
+    // if we're doing the grid, symmetry in the grid square
+    if (tessel === 'grid') {
+      ctrX = ctrX * 0.25
+      ctrY = ctrY * 0.25
+    }
+    let relX = x - ctrX
+    let relY = ctrY - y
+    let dist = Math.hypot(relX, relY)
+    let angle = Math.atan2(relX, relY) // Radians
+    let result = []
+    let gridLines = []
+    // push all the originals, then all the mirrors
+    for (let i = 0; i < slider1; i++) {
       // step through all the angles in radial symmetry
-      var theta = angle + ((Math.PI * 2) / slider1) * i // Radians
+      let theta = angle + ((Math.PI * 2) / slider1) * i // Radians
       x = ctrX + Math.sin(theta) * dist
       y = ctrY - Math.cos(theta) * dist
-      result.push([x, y])
-      // put another left / right mirroring into the symmetry points
-      if (extraMirror) {
-        x = ctrX - Math.sin(theta) * dist
-        result.push([x, y])
-      }
+      result.push([Math.floor(x), Math.floor(y)])
       // create all the gridlines
       let gridX = ctrX + Math.sin(((Math.PI * 2) / slider1) * i) * 0.9 * ctrX
       let gridY = ctrY - Math.cos(((Math.PI * 2) / slider1) * i) * 0.9 * ctrY
       gridLines.push([gridX, gridY])
+    }
+    // this mirrors the points around the spoke of the symmetry
+    // hence symmetry === 2 is actually 4 etc.
+    // but it allows the user to easily draw closed areas
+    // put another left / right mirroring into the symmetry points
+    if (extraMirror && tessel !== 'grid') {
+      for (let i = 0; i < slider1; i++) {
+        let theta = angle + ((Math.PI * 2) / slider1) * i // Radians
+        y = ctrY - Math.cos(theta) * dist
+        x = ctrX - Math.sin(theta) * dist
+        result.push([Math.floor(x), Math.floor(y)])
+      }
+    }
+
+    const preLength = result.length
+
+    if (tessel === 'single' || tessel === 'double') {
+      // make the copies in the corners
+      // insert a break by adding -1, -1
+      const newresults = []
+      for (let i = 0; i < result.length; i++) {
+        // remap by quadrant
+        if (result[i][0] >= xCenter && result[i][1] >= xCenter) {
+          newresults.push([result[i][0] - xCenter, result[i][1] - xCenter])
+        } else if (result[i][0] >= xCenter && result[i][1] < xCenter) {
+          newresults.push([result[i][0] - xCenter, result[i][1] + xCenter])
+        } else if (result[i][0] < xCenter && result[i][1] >= xCenter) {
+          newresults.push([result[i][0] + xCenter, result[i][1] - xCenter])
+        } else if (result[i][0] < xCenter && result[i][1] < xCenter) {
+          newresults.push([result[i][0] + xCenter, result[i][1] + xCenter])
+        }
+      }
+      result = [...result, ...newresults]
+    } 
+    if (tessel === 'double') {
+      // make the copies above, below, and to the sides
+      const newresults = []
+      // to make the every-other work right, push one set, then the next
+      for (let i = 0; i < preLength; i++) {
+        if (result[i][0] < xCenter) {
+          newresults.push([result[i][0] + xCenter, result[i][1]])
+        } else {
+          newresults.push([result[i][0] - xCenter, result[i][1]])
+        }
+      }
+      for (let i = 0; i < preLength; i++) {
+        if (result[i][1] < xCenter) {
+          newresults.push([result[i][0], result[i][1] + xCenter])
+        } else {
+          newresults.push([result[i][0], result[i][1] - xCenter])
+        }
+      }
+      result = [...result, ...newresults]
+    }
+    if (tessel === 'recenter') {
+      // need copies at the other quarter points
+      const newresults = []
+      for (let i = 0; i < preLength; i++) {
+        newresults.push([width - result[i][0], result[i][1]])
+      }
+      for (let i = 0; i < preLength; i++) {
+        newresults.push([result[i][0], width - result[i][1]])
+      }
+      for (let i = 0; i < preLength; i++) {
+        newresults.push([width - result[i][0], width - result[i][1]])
+      }
+      result = [...result, ...newresults]
+    }
+    if (tessel === 'grid') {
+      // need copies at 16 grid points
+      const newresults = []
+      const gridxy = Math.floor(width / 4)
+      for (let i = 0; i < preLength; i++){
+        for (let j = 0; j < 4; j++) {
+          for (let k = 0; k < 4; k++) {
+            let revx = 1
+            let revy = 1
+            let skipx = 0
+            let skipy = 0
+            if (j % 2 === 1) {
+              revx = -1
+              skipx = 1
+            }
+            if (k % 2 === 1) {
+              revy = -1
+              skipy = 1
+            }
+            newresults.push([gridxy * (j + skipx) + revx * result[i][0], gridxy * (k + skipy) + revy * result[i][1]])
+          }
+        }
+      }
+      result = [...result, ...newresults]
     }
 
     if (gridPull) {
@@ -139,5 +250,37 @@ export class getMandalaHelpers {
     // find the distance between x,y and w,z
     return Math.sqrt(Math.pow((x - w), 2) + Math.pow((y - z), 2))
   }
-  
+
+  static maxDistByAngle(allcoords) {
+    // let's allow gradients to not be a simple blob from the center
+    // find the maximum distance by angle and gradient out to the angle
+    // first, find the center of the blob
+    let alllength = allcoords.length
+    let total = [...allcoords].reduce((acc, curr, index) => {
+      if (index % 2 == 0) {
+        acc[0] += Number(curr)
+      } else {
+        acc[1] += Number(curr)
+      }
+      return acc
+    }, [0, 0])
+    let xx = Math.round(total[0] * 2 / alllength)
+    let yy = Math.round(total[1] * 2 / alllength)
+    // next, find the maximum distance by angle
+    let maxdist = 0
+    let maxdists = {}
+    for (let k = 0; k < alllength; k += 2) {
+      let x = allcoords[k]
+      let y = allcoords[k + 1]
+      let thisdist = getMandalaHelpers.euclidDistance(x, y, xx, yy)
+      if (thisdist > maxdist) {
+        maxdist = thisdist
+      }
+      let angle = Math.round(10 * Math.atan2(x - xx, y - yy))
+      if (!maxdists[angle] || maxdists[angle] < thisdist) {
+        maxdists[angle] = thisdist
+      }
+    }     
+    return [xx, yy, maxdists]
+  }  
 }
