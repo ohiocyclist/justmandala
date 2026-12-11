@@ -1,8 +1,15 @@
 /**
  * @jest-environment jsdom
  */
+import { getMandalaHelpers } from '../getlocalcoordinates';
 
-jest.mock('../getlocalcoordinates.js', () => ({getMandalaHelpers: {
+jest.mock('../getlocalcoordinates.js', () => {
+  const actual = jest.requireActual('../getlocalcoordinates.js')
+  //const actualHelpers = actual.getMandalaHelpers()
+  const euclidDistance = actual.getMandalaHelpers.euclidDistance
+  return {  
+  getMandalaHelpers: {
+  euclidDistance,
   getLocalCoordinates: jest.fn(() => [32, 47]),
   getSymmetryPoints: jest.fn(() => [
       [3, 4],
@@ -17,7 +24,7 @@ jest.mock('../getlocalcoordinates.js', () => ({getMandalaHelpers: {
       [4, 4],
       [3, 5]
     ])
-}}))
+}}})
 
 jest.mock('../fill.js', () => ({
   __esModule: true,
@@ -30,7 +37,6 @@ jest.mock('../creategrid', () => ({
 
 import fill from '../fill.js'
 import { fillWrap, drawWrap, zoom } from '../zoom.js'
-import { getMandalaHelpers } from '../getlocalcoordinates.js'
 import { createGrid } from "../creategrid"
 
 describe('zoomfunctions()', () => {
@@ -99,19 +105,19 @@ describe('zoomfunctions()', () => {
     // as defined above
     const x = 32
     const y = 47 
-    fillWrap(e, chartRef, ctxRef, color, width, slider1, radioValue, isZoomRef, zoomCanvasRef, quxRef, quyRef)
+    fillWrap(e, chartRef, ctxRef, color, width, slider1, 'none', 'none', radioValue, isZoomRef, zoomCanvasRef, quxRef, quyRef)
     expect(getMandalaHelpers.getLocalCoordinates).toHaveBeenCalled()
-    expect(fill).toHaveBeenCalledWith(e, x, y, ctxRef.current, color, width, slider1, radioValue)
+    expect(fill).toHaveBeenCalledWith(e, x, y, ctxRef.current, color, width, slider1, 'none', 'none', radioValue)
   })
 
   test('fillWrap isZoomTranslate', () => {
     const trueZoomRef = {current: true}
     const x = 76
     const y = 109
-    fillWrap(e, chartRef, ctxRef, color, width, slider1, radioValue, trueZoomRef, zoomCanvasRef, quxRef, quyRef)
+    fillWrap(e, chartRef, ctxRef, color, width, slider1, 'none', 'none', radioValue, trueZoomRef, zoomCanvasRef, quxRef, quyRef)
     expect(zoomCanvasRef.current.getContext).toHaveBeenCalledWith("2d")
     expect(ctxRef.current.drawImage).toHaveBeenCalled()
-    expect(fill).toHaveBeenCalledWith(e, x, y, ctxRef.current, color, width, slider1, radioValue)
+    expect(fill).toHaveBeenCalledWith(e, x, y, ctxRef.current, color, width, slider1, 'none', 'none', radioValue)
   })
 
   test('Zoom Out', () => {
@@ -161,7 +167,7 @@ describe('zoomfunctions()', () => {
     const prevXY = [0, 0]
     const event = { type: 'click' }
 
-    drawWrap(event, {}, ctxRef, 200, 4, 2, 'green', prevXY, isZoonRef, zoomCanvasRef, quxRef, quyRef)
+    drawWrap(event, {}, ctxRef, 200, 4, 2, 'none', 'green', prevXY, isZoonRef, zoomCanvasRef, quxRef, quyRef)
 
     expect(getMandalaHelpers.getLocalCoordinates).toHaveBeenCalled()
     expect(ctxRef.current.drawImage).toHaveBeenCalled()

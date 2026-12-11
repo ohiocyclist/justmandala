@@ -10,6 +10,7 @@ jest.mock('../getlocalcoordinates', () => {
       getLocalCoordinates: jest.fn(),
       getSymmetryPoints: jest.fn(),
       //getLocalCoordinates: actual.getMandalaHelpers.getLocalCoordinates
+      euclidDistance: (x, y, w, z) => Math.sqrt(Math.pow((x - w), 2) + Math.pow((y - z), 2)), // not mocking this one
     }
   }
 });
@@ -58,7 +59,7 @@ describe('draw', () => {
     const prevXY = [10, 20];
     const event = { buttons: 1 };
 
-    draw(event, 5, 6, ctxRef.current, 200, 4, 2, 'blue', prevXY);
+    draw(event, 5, 6, ctxRef.current, 200, 4, 2, 'none', 'blue', prevXY);
 
     expect(ctx.beginPath).toHaveBeenCalled();
     expect(ctx.moveTo).toHaveBeenCalled();
@@ -75,7 +76,7 @@ describe('draw', () => {
     const prevXY = [0, 0];
     const event = { type: 'click' };
 
-    draw(event, 80, 90, ctxRef.current, 200, 4, 2, 'green', prevXY);
+    draw(event, 80, 90, ctxRef.current, 200, 4, 2, 'none', 'green', prevXY);
 
     expect(prevXY).toEqual([80, 90]);
   });

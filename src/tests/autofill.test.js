@@ -11,6 +11,7 @@ jest.mock('../getlocalcoordinates.js', () => {
   return {
     getMandalaHelpers: {
       ...actual.getMandalaHelpers,   // keep all real methods
+      maxDistByAngle: actual.getMandalaHelpers.maxDistByAngle,
       getSymmetryPoints: jest.fn(),
       isWhite: jest.fn(),
       getAdjacentWhite: jest.fn(),
@@ -116,7 +117,8 @@ describe("stepThroughFillables", () => {
 
     global.slider3 = 10; // required by function
 
-    autoFill.stepThroughFillables(img2, fillableAreas, palArr, width, global.slider3);
+    const gradient = 'none'
+    autoFill.stepThroughFillables(img2, fillableAreas, palArr, width, global.slider3, gradient);
 
     const idx1 = (1 * width + 1) * 4;
     expect(img2.data[idx1]).toBe(255); // red

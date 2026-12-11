@@ -59,7 +59,9 @@ describe('MandalaControls', () => {
     isZoomRef: {current: false},
     zoomCanvasRef: {current: true},
     quxRef: {current: 0},
-    quyRef: {current: 0}
+    quyRef: {current: 0},
+    tesselOption: 'none',
+    gradientOption: 'none'
   };
 
   it('renders all sliders and labels', () => {
@@ -122,6 +124,8 @@ describe('MandalaControls', () => {
       defaultProps.myPalette,
       defaultProps.slider1,
       defaultProps.slider3,
+      defaultProps.tesselOption,
+      defaultProps.gradientOption,
       defaultProps.radioValue,
       defaultProps.isZoomRef,
       defaultProps.zoomCanvasRef,

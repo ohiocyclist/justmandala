@@ -2,7 +2,14 @@
  * @jest-environment jsdom
  */
 
-jest.mock('../getlocalcoordinates.js', () => ({getMandalaHelpers: {
+
+
+jest.mock('../getlocalcoordinates.js', () => {
+  const actual = jest.requireActual('../getlocalcoordinates.js');
+
+  return {getMandalaHelpers: {
+  maxDistByAngle: actual.getMandalaHelpers.maxDistByAngle,
+  euclidDistance: actual.getMandalaHelpers.euclidDistance,
   getLocalCoordinates: jest.fn(() => [3.2, 4.7]),
   getSymmetryPoints: jest.fn(() => [
       [3, 4],
@@ -17,7 +24,7 @@ jest.mock('../getlocalcoordinates.js', () => ({getMandalaHelpers: {
       4, 4,
       3, 5
     ])
-}}))
+}}})
 
 import fill from '../fill.js'
 import { getMandalaHelpers } from '../getlocalcoordinates.js'
@@ -65,6 +72,7 @@ describe('fill()', () => {
     global.symmetry = 10
     global.color = '#ff0000'    
     global.isZoomRef = {current: false}
+    global.tessel = "none"
 
   })
 
@@ -72,13 +80,13 @@ describe('fill()', () => {
   const f = {buttons: 1}
 
   test('does nothing when e.buttons != 1 and type does not include touch or click', () => {
-    fill(e, x, y, ctxRef.current, color, width, slider1, radioValue)
+    fill(e, x, y, ctxRef.current, color, width, slider1, radioValue, tessel)
     expect(ctxRef.current.getImageData).not.toHaveBeenCalled()
     expect(ctxRef.current.putImageData).not.toHaveBeenCalled()
   })
 
   test('fills all adjacent white pixels with chosen color', () => {
-    fill(f, x, y, ctxRef.current, color, width, slider1, radioValue)
+    fill(f, x, y, ctxRef.current, color, width, slider1, radioValue, tessel)
 
     // check a few pixels
     const i = (4 * symmetry + 3) * 4
@@ -89,19 +97,19 @@ describe('fill()', () => {
   })
 
   test('calls putImageData exactly once', () => {
-    fill(f, x, y, ctxRef.current, color, width, slider1, radioValue)
+    fill(f, x, y, ctxRef.current, color, width, slider1, radioValue, tessel)
     expect(ctxRef.current.putImageData).toHaveBeenCalledTimes(1)
     expect(ctxRef.current.putImageData).toHaveBeenCalledWith(mockImg, 0, 0)
   })
 
   test('gets symmetry points', () => {
-    fill(f, x, y, ctxRef.current, color, width, slider1, radioValue)
-    expect(getMandalaHelpers.getSymmetryPoints).toHaveBeenCalledWith(3, 4, width, slider1)
+    fill(f, x, y, ctxRef.current, color, width, slider1, radioValue, tessel)
+    expect(getMandalaHelpers.getSymmetryPoints).toHaveBeenCalledWith(3, 4, width, slider1, tessel)
   })  
 
   test('skips 3 out of 4 symmetry points when fillOrOther="other"', () => {
     radioValue = 'fillHalf'
-    fill(f, x, y, ctxRef.current, color, width, slider1, radioValue)
+    fill(f, x, y, ctxRef.current, color, width, slider1, radioValue, tessel)
 
     // getAdjacentWhite should be called only for idx % 4 == 0
     // with 4 symmetry points, only index 0 should run
