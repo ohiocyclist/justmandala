@@ -9,7 +9,8 @@ import { downloadMandala } from './downloadmandala'
 export function MandalaControls({slider1, handleSlider1Change, slider2, handleSlider2Change, slider3, handleSlider3Change, myLightDark, myPalette, 
     setMyPalette, setCurrentColor, toastId, resetCanvas, ctxRef, color, width, radioValue, handleRadioChange, handleMandalaFileInput, fileInputRef, 
     handleUndo, canvasRef, undoRef, handleDrawFillChange, fillOption, handleTesselate, drawOption, colors, setColorHelper, colorHelper, selectedColor, 
-    setSelectedColor, isZoomRef, zoomCanvasRef, quxRef, quyRef, tesselOption, handleTesselChange, gradientOption, handleGradientChange, animate, handleAnimate}) {
+    setSelectedColor, isZoomRef, zoomCanvasRef, quxRef, quyRef, tesselOption, handleTesselChange, gradientOption, handleGradientChange, animate, 
+    handleAnimate, drawColorStyle, setDrawColorStyle, handleRotate}) {
         
     // is the control tray open?
     const [trayOpen, setTrayOpen] = useState(false)
@@ -90,7 +91,8 @@ export function MandalaControls({slider1, handleSlider1Change, slider2, handleSl
     <Row><Col className='text-center'>
     <ColorChooser myLightDark={myLightDark} myPalette={myPalette} setMyPalette={setMyPalette} setCurrentColor={setCurrentColor} skipPalButton={true}
       handleFileInput={(event) => {return MandalaLib.handleFileInput(event, toastId, myPalette, setMyPalette, myLightDark)}} colors={colors}
-      colorHelper={colorHelper} setColorHelper={setColorHelper} selectedColor={selectedColor} setSelectedColor={setSelectedColor}/>
+      colorHelper={colorHelper} setColorHelper={setColorHelper} selectedColor={selectedColor} setSelectedColor={setSelectedColor}
+      drawColorStyle={drawColorStyle} setDrawColorStyle={setDrawColorStyle} />
     </Col></Row>
     </div>
     </Collapse>
@@ -204,6 +206,7 @@ export function MandalaControls({slider1, handleSlider1Change, slider2, handleSl
       >Grid Pattern</ToggleButton>
     </ToggleButtonGroup>
     </Col></Row>
+    <Row><Col style={{marginTop: '20px'}}><Button id="rotate_Mandala" onClick={() => {handleRotate()}}>Swap Center and Edge</Button></Col></Row>
     <Row><Col className='test-center' style={{marginTop: '20px'}}>
     <h2>Choose Mouse Behavior:</h2>
     <ToggleButtonGroup type="radio" name="drawFill" defaultValue={drawOption} onChange={handleDrawFillChange}>

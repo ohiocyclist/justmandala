@@ -1,6 +1,66 @@
 //import * as d3 from "d3"
 import { downloadMandala } from './downloadmandala'
 
+export function centerEdgeRotate(d3, style, hideRef, ctx, width) {
+  let tesselCanvas = document.createElement('canvas')
+  setTesselCanvasProperties(tesselCanvas, hideRef, "tesselcanvas", '1', width * 2)
+
+  let imgData = ctx.getImageData(0, 0, width, width)
+  let data = imgData.data
+  for (let i = 0; i < data.length; i++) {
+    data[i] = 0
+  }
+  // copy the original image
+  const octx = tesselCanvas.getContext('2d')
+  octx.drawImage(
+      d3.select("#drawcanvas").node(), 
+      0, 0, width, width,
+      0, 0, width, width
+    )
+  
+  const sourceCanvas = d3.select('#tesselcanvas').node()
+
+  const sw = Math.round(width / 2)
+  const sx = [0, 0, sw, sw]
+  const sy = [0, sw, 0, sw]
+
+  const dx = [sw, sw, 0, 0]
+  const dy = [sw, 0, sw, 0]
+
+  if (style === 'c') {
+    for (let i = 3; i >= 0; i--) {
+      ctx.drawImage(
+        sourceCanvas, 
+        sx[i], sy[i], sw, sw,
+        dx[i], dy[i], sw, sw
+      )
+    }
+  } else if (style === 'h') {
+    ctx.drawImage(
+      sourceCanvas, 
+      0, sw, width, sw,
+      0, 0, width, sw
+    )
+    ctx.drawImage(
+      sourceCanvas, 
+      0, 0, width, sw,
+      0, sw, width, sw
+    )
+  } else {
+    ctx.drawImage(
+      sourceCanvas, 
+      sw, 0, sw, width,
+      0, 0, sw, width
+    )
+    ctx.drawImage(
+      sourceCanvas, 
+      0, 0, sw, width,
+      sw, 0, sw, width
+    )
+  }
+  tesselCanvas.remove()
+}
+
 export function setTesselCanvasProperties(tesselCanvas, hideRef, canvasName, zIndex, width) {
   tesselCanvas.id = canvasName
   tesselCanvas.width = Math.floor(width / 2)

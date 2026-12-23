@@ -6,7 +6,7 @@ import "bootstrap/dist/css/bootstrap.min.css"
 import drop from './drop'
 import { animwrap } from './hsvfunctions'
 import { zoom, fillWrap, drawWrap } from './zoom'
-import {createTessel} from './tessel'
+import {createTessel, centerEdgeRotate} from './tessel'
 import { getMandalaHelpers } from './getlocalcoordinates'
 import { MandalaControls } from './MandalaControls'
 import { createGrid } from './creategrid'
@@ -88,6 +88,7 @@ function JustMandala() {
   const fileInputRef = useRef()  
   // allow the user to undo, save the previous state of the image
   const undoRef = useRef()
+  const undoTwoRef = useRef()
   const canvasRef = useRef(null)
   const lastUpdateRef = useRef(0)
   // toggle between drawing mode on click/touch and fill mode on click/touch.  Needed since touch can't CTRL-click.
@@ -105,6 +106,8 @@ function JustMandala() {
   const drawDefault = withDefault(ClampedFillParam, 'draw')
   const [drawOption, setDrawOption] = useQueryParam('drawstyle', drawDefault)
   const drawFill = useRef('draw')
+  const drawColorDefault = withDefault(StringParam, 'black')
+  const [drawColorStyle, setDrawColorStyle] = useQueryParam('drawcolorstyle', drawColorDefault)
   // set the image size that best matches the target screen
   // run this once on startup.  Don't worry about resizes or rotations, let the user reload if they want
   // choose a size on landscape vs portrait
@@ -115,6 +118,7 @@ function JustMandala() {
     }})
   // starting point for animation
   const animator = useRef(new animwrap(animate))
+  const [rotateStyle, setRotateStyle] = useState('h')
 
   let color = currentColor
   const colors = useRef([
@@ -176,6 +180,9 @@ function JustMandala() {
     ctx.fillRect(0, 0, width, width)
     ctxRef.current = ctx
     // if there is already something in the undo buffer, don't overwrite it with blank.  
+    if (undoRef.current) {
+      undoTwoRef.current = structuredClone(undoRef.current)
+    }
     if (!undoRef.current) {
       undoRef.current = canvas.toDataURL("image/png")
     }
@@ -214,6 +221,7 @@ function JustMandala() {
       img.onload = () => {
         ctxRef.current.drawImage(img, 0, 0, width, width)    
       }      
+      undoRef.current = undoTwoRef.current
     }
   }
 
@@ -284,6 +292,7 @@ function JustMandala() {
     if (event.buttons === 1 || event.type.includes("touch") || event.type.includes('click')) {
       const now = Date.now()
       if ((lastUpdateRef.current === 0 || now - lastUpdateRef.current > 4000) && !isZoomRef.current) {
+        undoTwoRef.current = structuredClone(undoRef.current)
         undoRef.current = canvasRef.current.toDataURL("image/png")    
         lastUpdateRef.current = now
       }
@@ -293,7 +302,7 @@ function JustMandala() {
       // wrapper is to allow zooming
       fillWrap(event, chartRef, ctxRef, color, width, symmetrySlider, fillOption, tesselOption, gradientOption, isZoomRef, zoomCanvasRef, quxRef, quyRef)
     } else if (drawFill.current === 'draw') {
-      drawWrap(event, chartRef, ctxRef, width, symmetrySlider, brushSizeSlider, tesselOption, color, prevXY.current, isZoomRef, zoomCanvasRef, quxRef, quyRef)
+      drawWrap(event, chartRef, ctxRef, width, symmetrySlider, brushSizeSlider, tesselOption, color, prevXY.current, isZoomRef, zoomCanvasRef, quxRef, quyRef, drawColorStyle)
     } else if (drawFill.current === 'zoom') {
       zoom(event, isZoomRef, canvasRef, chartRef, zoomCanvasRef, width, quxRef, quyRef, symmetrySlider)
     } else {
@@ -301,8 +310,26 @@ function JustMandala() {
     }
   }
 
+  function handleRotate() {
+    if (rotateStyle === 'h') {
+      centerEdgeRotate(d3, 'h', hideRef, ctxRef.current, width)
+      setRotateStyle('c1')
+    } else if (rotateStyle === 'c1') {
+      centerEdgeRotate(d3, 'c', hideRef, ctxRef.current, width)
+      setRotateStyle('v')
+    } else if (rotateStyle === 'v') {
+      centerEdgeRotate(d3, 'v', hideRef, ctxRef.current, width)
+      setRotateStyle('c2')
+    } else {
+      centerEdgeRotate(d3, 'c', hideRef, ctxRef.current, width)
+      setRotateStyle('h')
+    }
+
+  }
+
   const handleMandalaFileInput = async (event) => {
     // make undo possible
+    undoTwoRef.current = structuredClone(undoRef.current)
     undoRef.current = canvasRef.current.toDataURL("image/png")      
     const selectedFile = event.target.files[0]
 
@@ -386,7 +413,8 @@ function JustMandala() {
         handleTesselate={createTesselWrap} drawOption={drawOption} colors={colors} setColorHelper={setColorHelper} colorHelper={colorHelper}
         selectedColor={selectedColor} setSelectedColor={setSelectedColor} isZoomRef={isZoomRef} zoomCanvasRef={zoomCanvasRef} quxRef={quxRef} 
         quyRef={quyRef} tesselOption={tesselOption} handleTesselChange={handleTesselChange} gradientOption={gradientOption} 
-        handleGradientChange={handleGradientChange} animate={animate} handleAnimate={handleAnimate}
+        handleGradientChange={handleGradientChange} animate={animate} handleAnimate={handleAnimate} drawColorStyle={drawColorStyle} 
+        setDrawColorStyle={setDrawColorStyle} handleRotate={handleRotate}
       />
       <Row><Col className='text-center'>
       <div

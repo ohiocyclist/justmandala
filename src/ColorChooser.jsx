@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react'
-import { Button, Row, Col, Form } from 'react-bootstrap'
+import { Button, Row, Col, Form, ToggleButtonGroup, ToggleButton } from 'react-bootstrap'
 import { HexColorPicker } from 'react-colorful'
 
 function resetPalette(colors, setMyPalette) {
@@ -9,7 +9,7 @@ function resetPalette(colors, setMyPalette) {
 }
 
 export function ColorChooser({ myPalette, setMyPalette, myLightDark, handleFileInput, setCurrentColor, skipPalButton, colors, colorHelper, 
-  setColorHelper, selectedColor, setSelectedColor}) {
+  setColorHelper, selectedColor, setSelectedColor, drawColorStyle, setDrawColorStyle}) {
 
   const [borderColor, setBorderColor] = useState('white')
 
@@ -73,6 +73,10 @@ export function ColorChooser({ myPalette, setMyPalette, myLightDark, handleFileI
     }
   }, [])
 
+  const handleDefaultColorChange = (event) => {
+    setDrawColorStyle(event)
+  }
+
   return <>
     <h1>Select Mandala Colors:</h1>
     <Row className="justify-content-center">
@@ -106,6 +110,21 @@ export function ColorChooser({ myPalette, setMyPalette, myLightDark, handleFileI
             type={'file'} style={{display: 'inline-block', marginLeft: '8%', marginRight: '20%' }} className="form-control" />
       </div>
     </Row>
+    <Row className="justify-content-center"><h3>Draw Color Behavior</h3></Row>
+    <Row className="justify-content-center"><Col>
+    <ToggleButtonGroup type="radio" name="colorDefaultGroup" defaultValue={drawColorStyle} onChange={handleDefaultColorChange}>
+      <ToggleButton
+        id="black"
+        value="black"
+        variant="outline-primary">
+      Draw in Black</ToggleButton>
+      <ToggleButton
+        id="color"
+        value="color"
+        variant="outline-primary">
+      Draw in Current Color</ToggleButton>
+    </ToggleButtonGroup>
+    </Col></Row>
   </>
 }
 

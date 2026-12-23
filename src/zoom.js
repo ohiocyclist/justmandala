@@ -97,12 +97,14 @@ export function fillWrap(e, chartRef, ctxRef, color, width, slider1, radioValue,
   anyWrap(e, chartRef, ctxRef, color, width, slider1, slider2, slider3, tessel, gradient, myPalette, prevXY, radioValue, isZoomRef, zoomCanvasRef, quxRef, quyRef, fill, "fill")
 }
 
-export function drawWrap(e, chartRef, ctxRef, width, slider1, slider2, tessel, color, prevXY, isZoomRef, zoomCanvasRef, quxRef, quyRef) {
+export function drawWrap(e, chartRef, ctxRef, width, slider1, slider2, tessel, color, prevXY, isZoomRef, zoomCanvasRef, quxRef, quyRef, drawColorStyle) {
   // these are stub out for draw
   let radioValue = 5
   let slider3 = 5
   let myPalette = 5
   const gradient = 'none'
+  // allow option to always draw black lines.  Other colors remain unchanged.
+  if (drawColorStyle === 'black') color = 'black'
   anyWrap(e, chartRef, ctxRef, color, width, slider1, slider2, slider3, tessel, gradient, myPalette, prevXY, radioValue, isZoomRef, zoomCanvasRef, quxRef, quyRef, draw, "draw")
 }
 
