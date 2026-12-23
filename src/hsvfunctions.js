@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+
 export function rgbToHsv(r, g, b) {
     // 1. Normalize RGB values to the range 0-1
     r /= 255
@@ -63,5 +65,63 @@ export function hsvToRgb(h, s, v) {
         r: Math.round((r+m)*255),
         g: Math.round((g+m)*255),
         b: Math.round((b+m)*255)
+    }
+}
+
+//animation
+function animfun(ctx, width, gradient) {
+  const img = ctx.getImageData(0, 0, width, width)
+  const data = img.data
+  for (let idx = 0; idx < data.length; idx += 4) {
+    let r = data[idx]
+    let g = data[idx + 1]
+    let b = data[idx + 2]
+    let hsv = rgbToHsv(r, g, b)
+    if (gradient === 'saturation' && hsv.s > 3) {
+      hsv.s = hsv.s + 1
+      if (hsv.s > 100) hsv.s = 4
+    } else if (gradient === 'luminance' && hsv.v > 2) {
+      hsv.v = hsv.v + 1
+      if (hsv.v > 95 && hsv.v < 98) hsv.v = 3
+    } else {
+      hsv.h = hsv.h + 7
+      if (hsv.h > 360) hsv.h = hsv.h - 360
+    }
+    let rgb = hsvToRgb(hsv.h, hsv.s, hsv.v)
+    data[idx + 0] = rgb.r
+    data[idx + 1] = rgb.g
+    data[idx + 2] = rgb.b
+  }
+  ctx.putImageData(img, 0, 0)
+}
+
+export class animwrap {
+
+    constructor() {
+        this.animate = false
+        this.timeoutId = null
+    }
+
+    start(ctx, width, gradient) {
+        if (this.animate) return
+        this.animate = true
+        this.animstep(ctx, width, gradient)
+    }
+
+    stop() {
+        this.animate = false
+        if (this.timeoutId) {
+            clearTimeout(this.timeoutId)
+            this.timeoutId = null
+        }
+    }
+    
+    animstep = (ctx, width, gradient) => {
+      if (!this.animate) { return }
+      if (this.animate) {
+        animfun(ctx, width, gradient)
+        this.timeoutId = setTimeout(() => {this.animstep(ctx, width, gradient)}, 400)
+      }
+      return
     }
 }

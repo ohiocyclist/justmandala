@@ -4,6 +4,7 @@ import { useQueryParam, StringParam, withDefault, NumberParam } from 'use-query-
 import { Button, Container, Row, Col } from 'react-bootstrap'
 import "bootstrap/dist/css/bootstrap.min.css"
 import drop from './drop'
+import { animwrap } from './hsvfunctions'
 import { zoom, fillWrap, drawWrap } from './zoom'
 import {createTessel} from './tessel'
 import { getMandalaHelpers } from './getlocalcoordinates'
@@ -78,6 +79,7 @@ function JustMandala() {
   const [tesselOption, setTesselOption] = useQueryParam('tesselstyle', tesselDefault)
   const gradientDefault = withDefault(StringParam, 'none')
   const [gradientOption, setGradientOption] = useQueryParam('gradientstyle', gradientDefault)
+  const [animate, setAnimate] = useState(false)
   const fillDefault = withDefault(ClampedStringParam, 'fillAll')
   const [fillOption, setFillOption] = useQueryParam('fillstyle', fillDefault)
   // last point to connect to when drawing.  400, 400 is always overwritten.
@@ -111,6 +113,8 @@ function JustMandala() {
     } else {
       return Math.min(1000, window.innerWidth - 60)
     }})
+  // starting point for animation
+  const animator = useRef(new animwrap(animate))
 
   let color = currentColor
   const colors = useRef([
@@ -352,6 +356,18 @@ function JustMandala() {
     setGradientOption(event)
   }
 
+  const handleAnimate = (event) => {
+    setAnimate(!animate)
+  }
+
+  useEffect(() => {
+    if (animate) {
+      animator.current.start(ctxRef.current, width, gradientOption)
+    } else {
+      animator.current.stop()
+    }
+  }, [animate])
+
   // the controls are all pushed to a child library.  This is untidy in how many parameters need to be passed, but it shrinks the code here and allows for better
   // unit testing.
   return (
@@ -369,7 +385,8 @@ function JustMandala() {
         handleUndo={handleUndo} canvasRef={canvasRef} undoRef={undoRef} handleDrawFillChange={handleDrawFillChange} fillOption={fillOption} 
         handleTesselate={createTesselWrap} drawOption={drawOption} colors={colors} setColorHelper={setColorHelper} colorHelper={colorHelper}
         selectedColor={selectedColor} setSelectedColor={setSelectedColor} isZoomRef={isZoomRef} zoomCanvasRef={zoomCanvasRef} quxRef={quxRef} 
-        quyRef={quyRef} tesselOption={tesselOption} handleTesselChange={handleTesselChange} gradientOption={gradientOption} handleGradientChange={handleGradientChange}
+        quyRef={quyRef} tesselOption={tesselOption} handleTesselChange={handleTesselChange} gradientOption={gradientOption} 
+        handleGradientChange={handleGradientChange} animate={animate} handleAnimate={handleAnimate}
       />
       <Row><Col className='text-center'>
       <div

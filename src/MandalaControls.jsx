@@ -9,7 +9,7 @@ import { downloadMandala } from './downloadmandala'
 export function MandalaControls({slider1, handleSlider1Change, slider2, handleSlider2Change, slider3, handleSlider3Change, myLightDark, myPalette, 
     setMyPalette, setCurrentColor, toastId, resetCanvas, ctxRef, color, width, radioValue, handleRadioChange, handleMandalaFileInput, fileInputRef, 
     handleUndo, canvasRef, undoRef, handleDrawFillChange, fillOption, handleTesselate, drawOption, colors, setColorHelper, colorHelper, selectedColor, 
-    setSelectedColor, isZoomRef, zoomCanvasRef, quxRef, quyRef, tesselOption, handleTesselChange, gradientOption, handleGradientChange}) {
+    setSelectedColor, isZoomRef, zoomCanvasRef, quxRef, quyRef, tesselOption, handleTesselChange, gradientOption, handleGradientChange, animate, handleAnimate}) {
         
     // is the control tray open?
     const [trayOpen, setTrayOpen] = useState(false)
@@ -83,7 +83,7 @@ export function MandalaControls({slider1, handleSlider1Change, slider2, handleSl
     </Collapse>
     <Row style={{marginBottom: "20px"}}>
     <Col className='text-end'>
-    <Button onClick={handleColorOpen}>{(trayOpen ? 'Hide' : 'Show')} Color Controls</Button>
+    <Button onClick={handleColorOpen}>{(colorOpen ? 'Hide' : 'Show')} Color Controls</Button>
     </Col>
     </Row>
     <Collapse in={colorOpen}><div id="control-drawer">
@@ -115,6 +115,9 @@ export function MandalaControls({slider1, handleSlider1Change, slider2, handleSl
       </div>
       <div style={{display: 'inline-block', marginLeft: '20px'}}>
         <Button onClick={() => {handleUndo()}}>Undo</Button>
+      </div>
+      <div style={{display: 'inline-block', marginLeft: '20px'}}>
+        <Button onClick={() => {handleAnimate()}}>{(animate ? "Stop" : "Start")} Animation</Button>
       </div>
       <div style={{display: 'inline-block', marginLeft: '20px'}}>
         <Button id="Download_Mandala" onClick={downloadMandalaWrap}>Download Mandala</Button>
