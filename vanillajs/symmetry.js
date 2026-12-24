@@ -16,10 +16,12 @@ let sliderValueDisplay2 = document.getElementById("sliderValue2")
 let color = "#000000"
 let drawOrFill = 'draw'
 let fillOrOther = 'every'
+let colorStartStop = document.getElementById("colorStartStop")
 let fillOrOtherDisplay = document.getElementById("fillOrOther")
 let curclicked = "black"
 const hexcanvas = document.getElementById("picker")
 const hexctx = hexcanvas.getContext("2d")
+let animatestatic = "static"
 
 const hexCenterX = hexcanvas.width / 2
 const radius = 220
@@ -113,6 +115,13 @@ function load() {
 
     prevX = coord[0]
     prevY = coord[1]
+  }, { passive: false })
+  getcanvas.addEventListener("pointerup", (e) => {
+    // fill with a tap, no need to move your finger
+    if (drawOrFill === 'fill') {
+      e.preventDefault()
+      drawFill(e)
+    }
   }, { passive: false })
   getcanvas.addEventListener("touchmove", (e) => {
     e.preventDefault()
@@ -425,7 +434,7 @@ function fillDataWrite(allcoords, alllength, data, usecolor) {
 function fill(e) {
   // fill areas with color 
   let coord = getLocalCoordinates(e)
-  if (e.buttons == 1 || e.type == "touchmove") {
+  if (e.buttons == 1 || e.type == "touchmove" || e.type == "pointerup") {
     let x = Math.floor(coord[0])
     let y = Math.floor(coord[1])
     let img = ctx.getImageData(0, 0, symmetry, symmetry)
@@ -564,6 +573,11 @@ function getSymmetryPoints(x, y, domirror=true) {
       }
     }
   }
+  // if we're doing the grid, symmetry in the grid square
+  if (dotess === 4) {
+    ctrX = ctrX * 0.25
+    ctrY = ctrY * 0.25
+  }
   let relX = x - ctrX
   let relY = ctrY - y
   let dist = Math.hypot(relX, relY)
@@ -580,7 +594,7 @@ function getSymmetryPoints(x, y, domirror=true) {
   // this mirrors the points around the spoke of the symmetry
   // hence symmetry === 2 is actually 4 etc.
   // but it allows the user to easily draw closed areas
-  if (domirror) {
+  if (domirror && dotess !== 4) {
     for (let i = 0; i < radian; i++) {
       let theta = angle + ((Math.PI * 2) / radian) * i // Radians
       y = ctrY - Math.cos(theta) * dist
@@ -634,6 +648,31 @@ function getSymmetryPoints(x, y, domirror=true) {
       newresults.push([symmetry - result[i][0], result[i][1]])
       newresults.push([result[i][0], symmetry - result[i][1]])
       newresults.push([symmetry - result[i][0], symmetry - result[i][1]])
+    }
+    result = [...result, ...newresults]
+  }
+  if (dotess === 4) {
+    // need copies at 16 grid points
+    const newresults = []
+    const gridxy = Math.floor(symmetry / 4)
+    for (let i = 0; i < prelength; i++){
+      for (let j = 0; j < 4; j++) {
+        for (let k = 0; k < 4; k++) {
+          let revx = 1
+          let revy = 1
+          let skipx = 0
+          let skipy = 0
+          if (j % 2 === 1) {
+            revx = -1
+            skipx = 1
+          }
+          if (k % 2 === 1) {
+            revy = -1
+            skipy = 1
+          }
+          newresults.push([gridxy * (j + skipx) + revx * result[i][0], gridxy * (k + skipy) + revy * result[i][1]])
+        }
+      }
     }
     result = [...result, ...newresults]
   }
@@ -708,10 +747,70 @@ function notanfun() {
   ctx.putImageData(img, 0, 0)
 }
 
+function animfun() {
+  const img = ctx.getImageData(0, 0, symmetry, symmetry)
+  const data = img.data
+  for (let idx = 0; idx < data.length; idx += 4) {
+    let r = data[idx]
+    let g = data[idx + 1]
+    let b = data[idx + 2]
+    let hsv = rgbToHsv(r, g, b)
+    if (dograd === 2 && hsv.s > 3) {
+      hsv.s = hsv.s + 1
+      if (hsv.s > 100) hsv.s = 4
+    } else if (dograd === 3 && hsv.v > 2) {
+      hsv.v = hsv.v + 1
+      if (hsv.v > 95 && hsv.v < 98) hsv.v = 3
+    } else {
+      hsv.h = hsv.h + 7
+      if (hsv.h > 360) hsv.h = hsv.h - 360
+    }
+    let rgb = hsvToRgb(hsv.h, hsv.s, hsv.v)
+    data[idx + 0] = rgb.r
+    data[idx + 1] = rgb.g
+    data[idx + 2] = rgb.b
+  }
+  ctx.putImageData(img, 0, 0)
+}
+
+class animwrap {
+    animstamp = 0
+    fpsInterval = 1000 / 8 // denominator == FPS
+    
+    animstep = () => {
+      if (animatestatic === 'moving') {
+        requestAnimationFrame(this.animstep)
+        const elapsed = performance.now() - this.animstamp
+        if (elapsed > this.fpsInterval) {
+          animfun()
+          this.animstamp = performance.now()
+        }
+      }
+    }
+}
+
+const animator = new animwrap()
+
+function animgo() {
+  if (animatestatic === 'static') {
+    animatestatic = 'moving'
+    colorStartStop.textContent = "Stop"
+    animator.animstamp = performance.now()
+    requestAnimationFrame(animator.animstep)
+  } else {
+    animatestatic = 'static'
+    colorStartStop.textContent = "Start"
+  }
+  console.log(animatestatic)
+}
+
+colorStartStop.textContent = "Start"
+
 // wire up sliders and buttons
 
 document.getElementById("loadButton").addEventListener("click", load)
 document.getElementById("notan").addEventListener("click", notanfun)
+document.getElementById("animation").addEventListener("click", animgo)
 
 sliderValueDisplay.textContent = 4
 
@@ -753,6 +852,8 @@ drawstyleButtons.forEach(radio => {
       dotess = 2
     } else if (tesselButtonValue === 'recenter') {
       dotess = 3
+    } else if (tesselButtonValue === 'grid') {
+      dotess = 4
     }
   })
 })

@@ -69,6 +69,16 @@
         background: #dc3545;
         color: white;
       }      
+      
+      .btn-pumpkin {
+        background: #dc7525;
+        color: black;
+      }
+
+      .btn-plum {
+        background: #ac25ac;
+        color: black;
+      }
 
       .drawer {
         background: var(--panel);
@@ -149,6 +159,7 @@
     <button id="randButton" class="btn btn-primary">Random Draw</button>
     <button id="autofill" class="btn btn-success">Auto Fill</button>
     <button id="notan" class="btn btn-warning">Notan</button>
+    <button id="animation" class="btn btn-pumpkin"><span id="colorStartStop"></span> Color Rotation</button>
     </div><div style="display: flex">
     <div style="margin-right: 20px">
     <details class="drawer" open>
@@ -179,6 +190,7 @@
       <input type="radio" name="drawstyle" value="tessel" id="tessel"><label for="tessel" class="radio-btn">Tessellation</label>
       <input type="radio" name="drawstyle" value="double" id="double"><label for="double" class="radio-btn">Double Tessellation</label>
       <input type="radio" name="drawstyle" value="recenter" id="recenter"><label for="recenter" class="radio-btn">Tessellation Center</label>
+      <input type="radio" name="drawstyle" value="grid" id="grid"><label for="grid" class="radio-btn">Grid Pattern</label>
     </details>
     </div>
     </div>
