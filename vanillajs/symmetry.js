@@ -22,6 +22,7 @@ let curclicked = "black"
 const hexcanvas = document.getElementById("picker")
 const hexctx = hexcanvas.getContext("2d")
 let animatestatic = "static"
+let rotatelevel = "h"
 
 const hexCenterX = hexcanvas.width / 2
 const radius = 220
@@ -804,6 +805,85 @@ function animgo() {
   console.log(animatestatic)
 }
 
+function setTesselCanvasProperties(tesselCanvas, canvasName) {
+  tesselCanvas.id = canvasName
+  tesselCanvas.width = Math.floor(symmetry)
+  tesselCanvas.height = Math.floor(symmetry)
+  tesselCanvas.style.position = 'absolute'
+  tesselCanvas.style.top = '0'
+  tesselCanvas.style.left = '0'
+  tesselCanvas.style.pointerEvents = 'none'    
+}
+
+function rotatego() {
+  let tesselCanvas = document.createElement('canvas')
+  setTesselCanvasProperties(tesselCanvas, "tesselcanvas")
+
+  let imgData = ctx.getImageData(0, 0, symmetry, symmetry)
+  let data = imgData.data
+  for (let i = 0; i < data.length; i++) {
+    data[i] = 0
+  }
+  // copy the original image
+  const octx = tesselCanvas.getContext('2d')
+  octx.drawImage(
+      canvas, 
+      0, 0, symmetry, symmetry,
+      0, 0, symmetry, symmetry
+    )
+  
+  const sourceCanvas = tesselCanvas
+
+  const sw = Math.round(symmetry / 2)
+  const sx = [0, 0, sw, sw]
+  const sy = [0, sw, 0, sw]
+
+  const dx = [sw, sw, 0, 0]
+  const dy = [sw, 0, sw, 0]
+
+  if (rotatelevel === 'c1' || rotatelevel === 'c2') {
+    for (let i = 3; i >= 0; i--) {
+      ctx.drawImage(
+        sourceCanvas, 
+        sx[i], sy[i], sw, sw,
+        dx[i], dy[i], sw, sw
+      )
+    }
+  } else if (rotatelevel === 'h') {
+    ctx.drawImage(
+      sourceCanvas, 
+      0, sw, symmetry, sw,
+      0, 0, symmetry, sw
+    )
+    ctx.drawImage(
+      sourceCanvas, 
+      0, 0, symmetry, sw,
+      0, sw, symmetry, sw
+    )
+  } else {
+    ctx.drawImage(
+      sourceCanvas, 
+      sw, 0, sw, symmetry,
+      0, 0, sw, symmetry
+    )
+    ctx.drawImage(
+      sourceCanvas, 
+      0, 0, sw, symmetry,
+      sw, 0, sw, symmetry
+    )
+  }
+  if (rotatelevel === 'h') {
+    rotatelevel = 'c1'
+  } else if (rotatelevel === 'c1') {
+    rotatelevel = 'v'
+  } else if (rotatelevel === 'v') {
+    rotatelevel = 'c2'
+  } else {
+    rotatelevel = 'h'
+  }
+  tesselCanvas.remove()
+}
+
 colorStartStop.textContent = "Start"
 
 // wire up sliders and buttons
@@ -811,6 +891,7 @@ colorStartStop.textContent = "Start"
 document.getElementById("loadButton").addEventListener("click", load)
 document.getElementById("notan").addEventListener("click", notanfun)
 document.getElementById("animation").addEventListener("click", animgo)
+document.getElementById("rotate").addEventListener("click", rotatego)
 
 sliderValueDisplay.textContent = 4
 
